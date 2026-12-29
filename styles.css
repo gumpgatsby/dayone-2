@@ -149,3 +149,15 @@ textarea{ line-height:1.6; }
 .focus-mode-hint{margin:8px 0 14px;color:var(--muted,#8b93a7);font-size:13px;line-height:1.6}
 .focus-panel .timer-ring{margin-top:18px}
 @media(max-width:560px){.focus-mode-switch .study-tab{flex:1}.focus-panel .timer-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.focus-panel .timer-actions #focusStart{grid-column:1/-1}}
+
+
+/* Love places map */
+.love-map-panel{margin:18px 0 20px;overflow:hidden}
+.love-map-panel .section-head{align-items:flex-start}
+.love-map-panel .section-head .muted{margin:6px 0 0;font-size:13px;line-height:1.6}
+.love-places-map{width:100%;height:clamp(300px,48vw,480px);min-height:280px;border-radius:16px;overflow:hidden;background:var(--panel-2,#e8edf5);z-index:0}
+.map-hint{margin:10px 2px 0;color:var(--muted);font-size:12px;line-height:1.6}
+.map-unavailable{padding:24px;text-align:center;color:var(--muted)}
+.love-places-map .leaflet-popup-content-wrapper,.love-places-map .leaflet-popup-tip{background:var(--panel,#fff);color:var(--text,#202638)}
+.love-places-map .leaflet-control-attribution{font-size:10px}
+@media(max-width:560px){.love-places-map{height:58vh;min-height:300px;max-height:430px}.love-map-panel{padding:14px}}
