@@ -3,8 +3,8 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
 // 高德地图配置：申请 Web端（JS API）Key 和安全密钥后填写。
 // 高德控制台中将网站域名加入 JS API 的白名单（例如 gumpgatsby.github.io）。
-const AMAP_KEY = '请填写你的高德Web端JS API Key';
-const AMAP_SECURITY_CODE = '请填写你的高德安全密钥SecurityJsCode';
+const AMAP_KEY = 'f5f72cbdc45a68051645b7071f14e566';
+const AMAP_SECURITY_CODE = 'b65842e3019990c2d785b62addfad832';
 let amapLoaderPromise = null;
 
 const $ = (s, root=document) => root.querySelector(s);
