@@ -12,3 +12,132 @@
 .study-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.study-tab{padding:10px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:12px}.study-tab.active{background:rgba(125,145,255,.16);border-color:var(--accent);color:var(--text)}.record-card .secondary{font-size:10px;padding:8px 11px;white-space:nowrap}
 
 .focus-presets{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:0 auto 14px}.focus-presets .study-tab{padding:8px 11px;font-size:10px}.record-card .text-btn{white-space:nowrap}.record-card a{font-size:11px;color:var(--accent);text-decoration:none}.record-card a:hover{text-decoration:underline}.record-card .pill{white-space:nowrap}.study-tabs{overflow-x:auto;padding-bottom:3px}
+
+/* DayOne responsive UI refresh: iPhone + iPad */
+html{ -webkit-text-size-adjust:100%; scroll-padding-top:76px; }
+body{ overflow-x:hidden; }
+button,.nav-item,.study-tab,.icon-btn,.primary,.secondary{ -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+button,.nav-item,.study-tab{ min-height:42px; }
+input,textarea,select{ min-height:46px; font-size:16px; }
+textarea{ line-height:1.6; }
+.record-body,.row-main,.page-content{ min-width:0; }
+.record-card,.list-row{ min-width:0; }
+.record-body p,.row-main b,.row-main small{ overflow-wrap:anywhere; }
+.page-content{ width:100%; }
+
+/* iPad landscape and desktop: keep a comfortable sidebar and fluid content */
+@media (min-width:901px){
+  .sidebar{width:224px}
+  .main-content{margin-left:224px;padding:30px clamp(22px,3vw,48px) 28px}
+  .page-content{max-width:1240px}
+  .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* iPad portrait: bottom navigation, larger touch targets, two-column cards */
+@media (min-width:561px) and (max-width:900px){
+  .sidebar{inset:auto 0 0 0;width:100%;height:auto;min-height:68px;padding:7px 12px calc(7px + env(safe-area-inset-bottom));
+    border-right:0;border-top:1px solid var(--line);background:rgba(12,18,34,.94);backdrop-filter:blur(22px);
+    flex-direction:row;align-items:center;gap:8px}
+  :root[data-theme=light] .sidebar{background:rgba(255,255,255,.94)}
+  .side-brand{display:none}
+  .nav-list{display:flex;flex:1;min-width:0;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+  .nav-list::-webkit-scrollbar{display:none}
+  .nav-item{flex:1 0 76px;min-width:76px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:6px 4px;border-radius:12px;font-size:11px;line-height:1.15;text-align:center;white-space:nowrap}
+  .nav-item span{font-size:20px;width:auto;line-height:1.2}
+  .nav-item.active{box-shadow:inset 0 2px var(--accent)}
+  .side-bottom{display:flex;gap:4px;margin:0;flex:0 0 auto}
+  .side-bottom button{min-width:42px;min-height:42px;padding:7px}
+  .main-content{margin-left:0;padding:28px 24px calc(92px + env(safe-area-inset-bottom));max-width:none}
+  .page-content{max-width:1100px;margin:0 auto}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two-col,.focus-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .panel{padding:20px}
+  .welcome-panel{padding:26px}
+  .record-dialog{width:min(620px,calc(100% - 40px));max-height:86dvh;overflow:auto}
+}
+
+/* iPhone: compact single-column workspace and thumb-friendly bottom bar */
+@media (max-width:560px){
+  body{font-size:15px}
+  .sidebar{inset:auto 0 0 0;width:100%;height:auto;min-height:62px;padding:5px 5px calc(5px + env(safe-area-inset-bottom));
+    border-right:0;border-top:1px solid var(--line);background:rgba(12,18,34,.96);backdrop-filter:blur(22px);
+    flex-direction:row;align-items:center;gap:2px}
+  :root[data-theme=light] .sidebar{background:rgba(255,255,255,.96)}
+  .side-brand{display:none}
+  .nav-list{display:flex;flex:1;min-width:0;gap:1px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+  .nav-list::-webkit-scrollbar{display:none}
+  .nav-item{flex:1 0 54px;min-width:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;
+    padding:5px 2px;border-radius:10px;font-size:9px;line-height:1.15;white-space:nowrap}
+  .nav-item span{font-size:19px;width:auto;line-height:1.2}
+  .nav-item.active{box-shadow:inset 0 2px var(--accent)}
+  .side-bottom{display:flex;flex-direction:column;gap:2px;margin:0;flex:0 0 auto}
+  .side-bottom button{width:36px;min-width:36px;min-height:36px;padding:5px;font-size:12px}
+  .main-content{margin:0;padding:17px 13px calc(84px + env(safe-area-inset-bottom));max-width:none}
+  .topbar{margin-bottom:17px;gap:10px;align-items:center}
+  .topbar h2{font-size:20px;line-height:1.25}
+  .top-right{gap:8px}
+  .page-content{width:100%;max-width:none}
+  .welcome-panel{padding:19px 17px;border-radius:17px;gap:10px}
+  .welcome-panel h3{font-size:18px;line-height:1.4}
+  .welcome-panel p:not(.eyebrow){font-size:12px;line-height:1.55}
+  .welcome-orb{width:52px;height:52px;flex:0 0 52px;font-size:25px}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+  .stat-card{padding:12px;border-radius:14px;min-width:0}
+  .stat-card p{font-size:10px;margin-bottom:8px}
+  .stat-card strong{font-size:22px;overflow-wrap:anywhere}
+  .stat-card small{font-size:9px;line-height:1.4}
+  .two-col,.focus-layout{grid-template-columns:minmax(0,1fr);gap:10px}
+  .panel{padding:16px;border-radius:15px;margin-bottom:11px}
+  .section-head{gap:8px;align-items:flex-start}
+  .section-head h3,.panel h3{font-size:15px;line-height:1.4}
+  .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .quick-grid button{padding:12px 10px;min-height:54px;font-size:18px}
+  .quick-grid span{font-size:11px}
+  .page-intro{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-bottom:13px}
+  .page-intro p{max-width:none;margin:0;font-size:12px;line-height:1.55}
+  .page-intro .primary{width:100%;min-height:46px}
+  .record-list{gap:8px}
+  .record-card{padding:12px;gap:9px;border-radius:13px;align-items:flex-start}
+  .record-dot{width:32px;height:32px;flex:0 0 32px;font-size:16px}
+  .record-body{flex:1;min-width:0}
+  .record-body b{font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+  .record-body p{font-size:10px;line-height:1.5}
+  .record-card .icon-btn{flex:0 0 34px;width:34px;height:34px}
+  .record-card .event-open{display:none}
+  .inline-filter{flex-wrap:wrap;gap:8px 14px}
+  .study-tabs{gap:6px;margin-bottom:12px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .study-tabs::-webkit-scrollbar{display:none}
+  .study-tab{flex:0 0 auto;padding:10px 12px;font-size:11px}
+  .focus-panel{padding:19px 13px}
+  .timer-ring{width:min(68vw,210px);height:min(68vw,210px);margin:13px auto 20px}
+  .timer-ring strong{font-size:27px}
+  .timer-actions{gap:7px}
+  .timer-actions button{flex:1 1 28%;padding:11px 8px;font-size:12px}
+  .focus-presets{gap:5px}
+  .focus-presets .study-tab{padding:9px 10px}
+  .record-dialog{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:88dvh;overflow:auto;
+    border-radius:22px 22px 0 0;padding:19px 16px calc(18px + env(safe-area-inset-bottom));}
+  .record-dialog::backdrop{background:rgba(2,5,15,.58)}
+  .dialog-head{margin-bottom:15px}
+  .form-grid{gap:12px}
+  .form-grid label,.stack label{font-size:12px}
+  input,textarea,select{border-radius:12px;padding:12px;font-size:16px}
+  .dialog-actions{position:sticky;bottom:-19px;background:var(--panel);padding:12px 0 calc(5px + env(safe-area-inset-bottom));margin-top:14px}
+  .dialog-actions button{flex:1;min-height:46px}
+  .auth-card{padding:25px 20px;border-radius:21px}
+  .auth-card h1{font-size:29px}
+  .auth-actions{flex-direction:column}
+  .event-hero{padding:28px 12px}
+  .event-countdown{font-size:clamp(22px,7vw,34px);letter-spacing:0}
+  .event-clock{width:190px;height:190px}
+  footer{padding:20px 0 5px}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom));max-width:calc(100vw - 30px);width:max-content;text-align:center}
+}
+
+/* Landscape iPhone: reclaim vertical space without horizontal overflow */
+@media (max-height:500px) and (max-width:900px){
+  .sidebar{min-height:54px}
+  .nav-item{min-height:44px}
+  .main-content{padding-top:12px;padding-bottom:72px}
+  .welcome-orb{display:none}
+}
