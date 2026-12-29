@@ -1,5 +1,6 @@
 
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 // 高德地图配置：申请 Web端（JS API）Key 和安全密钥后填写。
 // 高德控制台中将网站域名加入 JS API 的白名单（例如 gumpgatsby.github.io）。
