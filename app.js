@@ -1,4 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
 const $ = (s, root=document) => root.querySelector(s);
@@ -26,8 +26,31 @@ function dateDiff(v){const ms=new Date(v)-new Date();const days=Math.ceil(ms/864
 function eventKind(e){const v=String(e?.event_type||'countdown').toLowerCase();if(v==='anniversary'||v==='纪念日')return 'anniversary';if(v==='countup'||v==='正计时'||v==='count-up')return 'countup';return 'countdown'}
 function eventKindLabel(e){const k=eventKind(e);return k==='anniversary'?'纪念日':k==='countup'?'正计时':'倒计时'}
 function elapsedText(from,now=new Date()){if(!from)return '请设置开始日期';const start=new Date(String(from).length===10?from+'T00:00:00':from);if(!Number.isFinite(+start))return '日期无效';let sec=Math.max(0,Math.floor((now-start)/1000));const days=Math.floor(sec/86400);sec%=86400;const h=String(Math.floor(sec/3600)).padStart(2,'0');sec%=3600;const m=String(Math.floor(sec/60)).padStart(2,'0');const s=String(sec%60).padStart(2,'0');return `${days} 天 ${h} 时 ${m} 分 ${s} 秒`}
-function eventDateFormHtml(){return `<label>事件名称<input name="title" type="text" required placeholder="例如：在一起的日子" /></label><label>类型<select name="event_type" id="eventTypeSelect"><option value="countdown">倒计时 Countdown</option><option value="纪念日">纪念日 Anniversary</option><option value="正计时">正计时 Count-up</option></select></label><label id="eventStartField">${'开始 / 发生日期'}<input name="start_date" id="eventStartDate" type="date" /></label><label id="eventTargetField">目标日期与时间<input name="event_date" id="eventTargetDate" type="datetime-local" /></label><label>重复<select name="repeat_type"><option value="none">不重复</option><option value="yearly">每年</option><option value="monthly">每月</option></select></label><label>备注<textarea name="description" rows="3" placeholder="补充说明……"></textarea></label>`}
-function syncEventFormFields(){const type=$('#eventTypeSelect')?.value||'countdown',start=$('#eventStartField'),target=$('#eventTargetField'),startInput=$('#eventStartDate'),targetInput=$('#eventTargetDate');if(!start||!target)return;const isCountdown=type==='countdown';target.hidden=!isCountdown;start.hidden=isCountdown;targetInput.required=isCountdown;startInput.required=!isCountdown;if(isCountdown){startInput.value='';}else{targetInput.value='';}}
+function eventDateFormHtml(){return `<label>事件名称<input name="title" type="text" required placeholder="例如：在一起的日子" /></label><label>类型<select name="event_type" id="eventTypeSelect"><option value="countdown">倒计时 Countdown</option><option value="纪念日">纪念日 Anniversary</option><option value="正计时">正计时 Count-up</option></select></label><label id="eventStartField">${'开始 / 发生日期'}<input
+  name="start_date"
+  id="eventStartDate"
+  type="date"
+  required
+  value="${new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)}"
+/></label><label id="eventTargetField">目标日期与时间<input name="event_date" id="eventTargetDate" type="datetime-local" /></label><label>重复<select name="repeat_type"><option value="none">不重复</option><option value="yearly">每年</option><option value="monthly">每月</option></select></label><label>备注<textarea name="description" rows="3" placeholder="补充说明……"></textarea></label>`}
+function syncEventFormFields() {
+  const type = $('#eventTypeSelect')?.value || 'countdown';
+  const start = $('#eventStartField');
+  const target = $('#eventTargetField');
+  const startInput = $('#eventStartDate');
+  const targetInput = $('#eventTargetDate');
+
+  if (!start || !target) return;
+
+  // 所有类型都需要起始日期
+  start.hidden = false;
+  startInput.required = true;
+
+  // 只有倒计时需要目标日期
+  const isCountdown = type === 'countdown';
+  target.hidden = !isCountdown;
+  targetInput.required = isCountdown;
+}
 
 async function loadAll(){if(!user)return;$('#syncState').textContent='● 正在同步';const names=Object.keys(state);const results=await Promise.all(names.map(t=>supabase.from(t).select('*').order('created_at',{ascending:false}).limit(200)));results.forEach((r,i)=>{if(!r.error)state[names[i]]=r.data||[];else console.warn(names[i],r.error.message)});$('#syncState').textContent='● 云端已同步';renderPage()}
 async function saveRow(table,payload){const {error}=await supabase.from(table).insert({...payload,user_id:user.id});if(error)throw error;await loadAll();toast('已保存并同步')}
@@ -118,7 +141,65 @@ async function checkHabit(id){const today=new Date().toISOString().slice(0,10);t
 function renderPage(){const meta=pageMeta[currentPage]||['TIME & MILESTONES','倒计时详情'];$('#pageEyebrow').textContent=meta[0];$('#pageTitle').textContent=currentPage==='eventDetail'?'倒计时详情':meta[1];$('#pageContent').innerHTML=currentPage==='home'?renderHome():currentPage==='focus'?renderFocus():currentPage==='eventDetail'?renderEventDetail():currentPage==='study'?renderStudyPage():currentPage==='tasks'?renderTasksPage():currentPage==='research'?renderResearchPage():currentPage==='love'?renderLovePage():renderListPage(currentPage);bindPage()}
 function bindPage(){ $$('[data-go]').forEach(b=>b.onclick=()=>navigate(b.dataset.go));$$('[data-event]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-delete]'))return;openEventDetail(b.dataset.event)});$('#eventBackBtn')?.addEventListener('click',()=>navigate('events'));$('#addRecordBtn')?.addEventListener('click',openDialog);$('#emptyAddBtn')?.addEventListener('click',openDialog);$('#closeDialog')?.addEventListener('click',closeDialog);$('#cancelDialog')?.addEventListener('click',closeDialog);$('#recordForm')?.addEventListener('submit',submitRecord);$('#eventTypeSelect')?.addEventListener('change',syncEventFormFields);if(currentPage==='events')syncEventFormFields();$$('[data-delete]').forEach(b=>b.onclick=()=>deleteRow(b.dataset.delete,b.dataset.id));if(currentPage==='focus')bindFocus();if(currentPage==='study')bindStudy();if(currentPage==='love'&&loveTab==='places')initLovePlacesMap();if(['tasks','research','love'].includes(currentPage)){bindModuleForm();$$('[data-add-module]').forEach(b=>b.onclick=()=>openModuleForm(b.dataset.addModule));$$('[data-delete]').forEach(b=>b.onclick=()=>deleteRow(b.dataset.delete,b.dataset.id));$$('[data-task-tab]').forEach(b=>b.onclick=()=>{taskTab=b.dataset.taskTab;renderPage()});$$('[data-research-tab]').forEach(b=>b.onclick=()=>{researchTab=b.dataset.researchTab;renderPage()});$$('[data-love-tab]').forEach(b=>b.onclick=()=>{loveTab=b.dataset.loveTab;renderPage()});$$('[data-task-toggle]').forEach(b=>b.onclick=()=>updateTaskStatus(b.dataset.taskToggle,b.dataset.status));$$('[data-habit-check]').forEach(b=>b.onclick=()=>checkHabit(b.dataset.habitCheck))}}
 function openDialog(){$('#recordDialog').showModal()}function closeDialog(){$('#recordDialog').close()}
-async function submitRecord(e){e.preventDefault();const cfg=configs[currentPage],fd=new FormData(e.currentTarget),payload={};for(const [k,v] of fd.entries()){if(v==='')continue;if(k==='tags')payload[k]=v.split(',').map(x=>x.trim()).filter(Boolean);else if(['progress','importance','target_count'].includes(k))payload[k]=Number(v);else payload[k]=v}if(currentPage==='events'){const kind=eventKind(payload);if(kind==='countdown'){if(!payload.event_date)return toast('倒计时必须设置目标日期');payload.start_date=payload.start_date||new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);payload.event_date=new Date(payload.event_date).toISOString()}else{if(!payload.start_date)return toast('请设置纪念日或正计时的开始日期');payload.event_date=null;payload.repeat_type=payload.repeat_type||'none'}}try{await saveRow(cfg.table,payload);closeDialog()}catch(err){toast(err.message)}}
+async function submitRecord(e) {
+  e.preventDefault();
+
+  const cfg = configs[currentPage];
+  const fd = new FormData(e.currentTarget);
+  const payload = {};
+
+  for (const [k, v] of fd.entries()) {
+    if (v === '') continue;
+    if (k === 'tags') {
+      payload[k] = v.split(',').map(x => x.trim()).filter(Boolean);
+    } else if (['progress', 'importance', 'target_count'].includes(k)) {
+      payload[k] = Number(v);
+    } else {
+      payload[k] = v;
+    }
+  }
+
+  if (currentPage === 'events') {
+    const kind = eventKind(payload);
+
+    // 所有事件都必须填写起始日期
+    if (!payload.start_date) {
+      return toast('请设置起始日期');
+    }
+
+    if (kind === 'countdown') {
+      // 倒计时必须同时填写起始日期和目标日期
+      if (!payload.event_date) {
+        return toast('倒计时必须设置目标日期');
+      }
+
+      const start = new Date(payload.start_date + 'T00:00:00');
+      const end = new Date(payload.event_date);
+
+      if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) {
+        return toast('日期格式无效，请重新选择');
+      }
+
+      // 起始日期不能晚于目标日期
+      if (start.getTime() > end.getTime()) {
+        return toast('起始日期不能晚于目标日期');
+      }
+
+      payload.event_date = end.toISOString();
+    } else {
+      // 纪念日和正计时不需要目标日期
+      payload.event_date = null;
+      payload.repeat_type = payload.repeat_type || 'none';
+    }
+  }
+
+  try {
+    await saveRow(cfg.table, payload);
+    closeDialog();
+  } catch (err) {
+    toast(err.message);
+  }
+}
 function bindFocus(){const display=$('#timerDisplay'),status=$('#timerStatus'),startBtn=$('#focusStart'),pauseBtn=$('#focusPause'),finishBtn=$('#focusFinish');const fmt=s=>[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':');const paint=()=>{const targetSeconds=focusTargetMinutes*60;const shown=focusMode==='target'?Math.max(0,targetSeconds-focusElapsed):focusElapsed;display.textContent=fmt(shown);};const updateStatus=label=>{status.textContent=label};$$('[data-focus-mode]').forEach(b=>b.onclick=()=>{if(focusTimer||focusAccumulated>0)return;focusMode=b.dataset.focusMode;renderPage()});$$('[data-focus-minutes]').forEach(b=>b.onclick=()=>{if(focusTimer||focusAccumulated>0)return;focusTargetMinutes=Number(b.dataset.focusMinutes);renderPage()});const saveFocus=async auto=>{if(focusSaving)return;focusSaving=true;if(focusStart!==null){focusAccumulated+=Math.floor((Date.now()-focusStart)/1000);focusStart=null}clearInterval(focusTimer);focusTimer=null;focusElapsed=focusAccumulated;paint();const seconds=focusAccumulated;if(seconds<1){focusSaving=false;return toast('本次时长太短，暂不保存')}try{await saveRow('focus_sessions',{title:$('#focusTitle')?.value||'专注时段',started_at:(focusSessionStartedAt||new Date(Date.now()-seconds*1000)).toISOString(),ended_at:new Date().toISOString(),duration_seconds:seconds,status:'completed'});focusElapsed=0;focusAccumulated=0;focusStart=null;focusSessionStartedAt=null;focusSaving=false;if(auto)toast('目标时间已完成，专注记录已保存');renderPage()}catch(e){focusSaving=false;toast(e.message);startBtn.disabled=false;pauseBtn.disabled=true;finishBtn.disabled=false;updateStatus('保存失败 · 可再次结束并保存')}};startBtn.onclick=()=>{if(focusStart===null){if(!focusSessionStartedAt)focusSessionStartedAt=new Date(Date.now()-focusAccumulated*1000);focusStart=Date.now()}startBtn.disabled=true;pauseBtn.disabled=false;finishBtn.disabled=false;startBtn.textContent='继续专注';updateStatus(focusMode==='target'?`目标 ${focusTargetMinutes} 分钟 · 专注进行中`:'自由计时 · 专注进行中');const tick=()=>{focusElapsed=focusAccumulated+Math.floor((Date.now()-focusStart)/1000);if(focusMode==='target'&&focusElapsed>=focusTargetMinutes*60){focusElapsed=focusTargetMinutes*60;paint();saveFocus(true);return}paint()};tick();focusTimer=setInterval(tick,250)};pauseBtn.onclick=()=>{if(focusStart!==null)focusAccumulated+=Math.floor((Date.now()-focusStart)/1000);focusStart=null;clearInterval(focusTimer);focusTimer=null;focusElapsed=focusAccumulated;startBtn.disabled=false;startBtn.textContent='继续专注';pauseBtn.disabled=true;finishBtn.disabled=false;updateStatus('已暂停 · 可继续');paint()};finishBtn.onclick=()=>saveFocus(false);paint()}
 function navigate(page){if(eventTicker){clearInterval(eventTicker);eventTicker=null}currentPage=page;$$('.nav-item[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));renderPage();if(page==='eventDetail'){updateEventDetail();eventTicker=setInterval(updateEventDetail,1000)}window.scrollTo({top:0,behavior:'smooth'})}
 $('#mainNav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)navigate(b.dataset.page)});
