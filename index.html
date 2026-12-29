@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="description" content="DayOne 2.0 — 个人生活与成长中枢" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+  <title>DayOne 2.0</title>
+</head>
+<body>
+  <div id="authView" class="auth-shell">
+    <div class="auth-card glass">
+      <div class="brand-mark">D<span>·</span></div>
+      <p class="eyebrow">PERSONAL LIFE & GROWTH SYSTEM</p>
+      <h1>DayOne <span>2.0</span></h1>
+      <p class="muted">把重要的日子、正在做的事，以及慢慢成为的自己，放在一起。</p>
+      <form id="authForm" class="stack">
+        <label>邮箱<input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required /></label>
+        <label>密码<input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="至少 6 位" required /></label>
+        <div class="auth-actions"><button class="primary" type="submit" id="loginBtn">登录</button><button class="secondary" type="button" id="signupBtn">注册账号</button></div>
+      </form>
+      <p id="authMessage" class="message" aria-live="polite"></p>
+      <p class="tiny muted">个人空间 · 云端同步 · 数据仅对本人开放</p>
+    </div>
+  </div>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="side-brand"><div class="brand-mark small">D<span>·</span></div><div><b>DayOne</b><small>VERSION 2.0</small></div></div>
+      <nav id="mainNav" class="nav-list" aria-label="主导航">
+        <button class="nav-item active" data-page="home"><span>⌂</span>总览</button>
+        <button class="nav-item" data-page="events"><span>◷</span>时间管理</button>
+        <button class="nav-item" data-page="tasks"><span>✓</span>任务与习惯</button>
+        <button class="nav-item" data-page="focus"><span>◉</span>专注时钟</button>
+        <button class="nav-item" data-page="study"><span>✳</span>医学学习</button>
+        <button class="nav-item" data-page="research"><span>⌬</span>科研管理</button>
+        <button class="nav-item" data-page="love"><span>♡</span>恋爱纪念册</button>
+      </nav>
+      <div class="side-bottom"><button id="themeBtn" class="nav-item"><span>◐</span>切换主题</button><button id="logoutBtn" class="nav-item"><span>↪</span>退出登录</button></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div><p class="eyebrow" id="pageEyebrow">YOUR PERSONAL SPACE</p><h2 id="pageTitle">今日总览</h2></div><div class="top-right"><span class="sync-state" id="syncState">● 云端已连接</span><div class="avatar" id="userAvatar">D</div></div></header>
+      <section id="pageContent" class="page-content"></section>
+      <footer>DAYONE 2.0 <span>·</span> Make each day count.</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
