@@ -1,6 +1,12 @@
 
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
+// 高德地图配置：申请 Web端（JS API）Key 和安全密钥后填写。
+// 高德控制台中将网站域名加入 JS API 的白名单（例如 gumpgatsby.github.io）。
+const AMAP_KEY = '请填写你的高德Web端JS API Key';
+const AMAP_SECURITY_CODE = '请填写你的高德安全密钥SecurityJsCode';
+let amapLoaderPromise = null;
+
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('填写') && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_ANON_KEY.includes('填写');
@@ -126,15 +132,99 @@ function tabsHtml(items,active,attr){return `<div class="study-tabs">${items.map
 function itemCard(icon,title,desc,actions=''){return `<article class="record-card"><div class="record-dot">${icon}</div><div class="record-body"><b>${esc(title||'未命名')}</b><p>${esc(desc||'')}</p></div>${actions}</article>`}
 function renderTasksPage(){const tasks=state.tasks||[],habits=state.habits||[],logs=state.habit_logs||[];let body='';if(taskTab==='tasks'){const pending=tasks.filter(x=>x.status!=='completed');body=`<div class="page-intro"><p>${pending.length} 项待完成 · ${tasks.length-pending.length} 项已完成</p><button class="primary" data-add-module="tasks">＋ 新建任务</button></div><div class="record-list">${tasks.map(t=>itemCard('✓',t.title,`${t.status==='completed'?'已完成':'待完成'} · ${t.due_at?fmtDate(t.due_at):'无截止时间'} · ${t.priority==='high'?'高优先级':t.priority==='low'?'低优先级':'普通优先级'}${t.description?' · '+t.description:''}`,`${t.status==='completed'?`<button class="secondary" data-task-toggle="${t.id}" data-status="pending">恢复</button>`:`<button class="secondary" data-task-toggle="${t.id}" data-status="completed">完成</button>`}<button class="icon-btn danger" data-delete="tasks" data-id="${t.id}">×</button>`)).join('')||'<div class="empty large">任务列表还是空的，添加一件今天想完成的事吧。</div>'}</div>`}else{const today=new Date().toISOString().slice(0,10);body=`<div class="page-intro"><p>每天完成一次打卡，让习惯变得可见。</p><button class="primary" data-add-module="habits">＋ 新建习惯</button></div><div class="record-list">${habits.map(h=>{const done=logs.some(l=>l.habit_id===h.id&&(l.log_date||l.created_at?.slice(0,10))===today);const count=logs.filter(l=>l.habit_id===h.id).length;return itemCard('↗',h.title,`${h.description||'持续积累'} · 目标 ${h.target_count||1} 次/日 · 累计 ${count} 次`,`${done?'<span class="pill">今日已打卡</span>':`<button class="secondary" data-habit-check="${h.id}">今日打卡</button>`}<button class="icon-btn danger" data-delete="habits" data-id="${h.id}">×</button>`)}).join('')||'<div class="empty large">添加一个小习惯，例如每日复习 30 分钟、跑步或阅读。</div>'}</div>`}return `${tabsHtml([['tasks','任务清单'],['habits','习惯追踪']],taskTab,'task-tab')}${body}${moduleFormHtml()}`}
 function renderResearchPage(){let body='';if(researchTab==='projects')body=`<div class="page-intro"><p>管理项目状态、时间和整体进度。</p><button class="primary" data-add-module="research_projects">＋ 新建项目</button></div><div class="record-list">${state.research_projects.map(x=>itemCard('⌬',x.title,`${x.status==='completed'?'已完成':x.status==='paused'?'已暂停':'进行中'} · 进度 ${x.progress||0}% · ${x.description||''}`,`<button class="icon-btn danger" data-delete="research_projects" data-id="${x.id}">×</button>`)).join('')||'<div class="empty large">还没有科研项目，先建立一个项目档案。</div>'}</div>`;if(researchTab==='logs')body=`<div class="page-intro"><p>按日期记录实验、分析、讨论和写作进展。</p><button class="primary" data-add-module="research_logs">＋ 写科研日志</button></div><div class="record-list">${state.research_logs.map(x=>itemCard('▤',x.title,`${x.log_date||''} · ${x.stage||'研究记录'} · ${x.content||''}`,`<button class="icon-btn danger" data-delete="research_logs" data-id="${x.id}">×</button>`)).join('')||'<div class="empty large">科研日志可以帮助你追踪每一步进展。</div>'}</div>`;if(researchTab==='references')body=`<div class="page-intro"><p>集中保存文献题录、DOI、原文链接和阅读笔记。</p><button class="primary" data-add-module="research_references">＋ 添加文献</button></div><div class="record-list">${state.research_references.map(x=>itemCard('▧',x.title,`${x.authors||'作者未录'} · ${x.journal||'来源未录'} · ${x.year||''} ${x.doi?'· DOI '+x.doi:''} ${x.notes?'· '+x.notes:''}`,`${x.url?`<a class="text-btn" href="${esc(x.url)}" target="_blank" rel="noopener">打开原文 ↗</a>`:''}<button class="icon-btn danger" data-delete="research_references" data-id="${x.id}">×</button>`)).join('')||'<div class="empty large">把读过或准备阅读的论文收集在这里。</div>'}</div>`;return `${tabsHtml([['projects','项目总览'],['logs','科研日志'],['references','文献库']],researchTab,'research-tab')}${body}${moduleFormHtml()}`}
-function renderLovePage(){const sets={moments:['回忆','love_moments','love_moments','title',x=>`${fmtDate(x.happened_at)} · ${x.location_name||'地点未记录'} · ${x.story||''}`,'♡'],places:['地点','love_places','love_places','name',x=>`${x.address||''} · ${x.visited_at||''} · ${x.notes||''}`,'⌖'],anniversaries:['纪念日','love_anniversaries','love_anniversaries','title',x=>`${x.anniversary_date||''} · ${x.notes||''}`,'◷'],ideas:['约会灵感','date_ideas','date_ideas','title',x=>`${x.category||''} · ${x.estimated_cost||''} · ${x.notes||''}`,'✧'],plans:['约会计划','date_plans','date_plans','title',x=>`${x.plan_date||''} · ${x.location||''} · ${x.status||''} · ${x.details||''}`,'♡'],wishlist:['共同愿望','love_wishlist','love_wishlist','title',x=>`${x.target_date||''} · ${x.status||'想做'} · ${x.notes||''}`,'☆']};const [label,table,,field,desc,icon]=sets[loveTab];const rows=state[table]||[];const mapPanel=loveTab==='places'?`<section class="panel love-map-panel"><div class="section-head"><div><p class="eyebrow">OUR LITTLE WORLD</p><h3>一起走过的地图</h3><p class="muted">把去过的地方搜出来，让每一段回忆在地图上留下一个标记。</p></div><span class="pill">${rows.filter(x=>x.latitude!=null&&x.longitude!=null).length} 个地图标记</span></div><div id="lovePlacesMap" class="love-places-map" role="application" aria-label="一起去过的地方地图"></div><p class="map-hint">地图数据来自 OpenStreetMap。旧记录会继续保留；没有定位的旧地点，可以编辑时重新搜索定位。</p></section>`:'';return `${tabsHtml([['moments','回忆'],['places','一起去过的地方'],['anniversaries','纪念日'],['ideas','约会灵感'],['plans','约会计划'],['wishlist','共同愿望']],loveTab,'love-tab')}<div class="page-intro"><p>把值得记住的人、日子、地点和期待慢慢收集起来。</p><button class="primary" data-add-module="${table}">＋ 新增${label}</button></div>${mapPanel}<div class="record-list">${rows.map(x=>itemCard(icon,x[field],desc(x),`${x.latitude!=null&&x.longitude!=null?'<span class="pill">已定位</span>':''}${x.url?`<a class="text-btn" href="${esc(x.url)}" target="_blank" rel="noopener">查看 ↗</a>`:''}<button class="icon-btn danger" data-delete="${table}" data-id="${x.id}">×</button>`)).join('')||`<div class="empty large">${label}还没有记录。可以从第一条开始，慢慢丰富这本纪念册。</div>`}</div>${moduleFormHtml()}`}
+function renderLovePage(){const sets={moments:['回忆','love_moments','love_moments','title',x=>`${fmtDate(x.happened_at)} · ${x.location_name||'地点未记录'} · ${x.story||''}`,'♡'],places:['地点','love_places','love_places','name',x=>`${x.address||''} · ${x.visited_at||''} · ${x.notes||''}`,'⌖'],anniversaries:['纪念日','love_anniversaries','love_anniversaries','title',x=>`${x.anniversary_date||''} · ${x.notes||''}`,'◷'],ideas:['约会灵感','date_ideas','date_ideas','title',x=>`${x.category||''} · ${x.estimated_cost||''} · ${x.notes||''}`,'✧'],plans:['约会计划','date_plans','date_plans','title',x=>`${x.plan_date||''} · ${x.location||''} · ${x.status||''} · ${x.details||''}`,'♡'],wishlist:['共同愿望','love_wishlist','love_wishlist','title',x=>`${x.target_date||''} · ${x.status||'想做'} · ${x.notes||''}`,'☆']};const [label,table,,field,desc,icon]=sets[loveTab];const rows=state[table]||[];const mapPanel=loveTab==='places'?`<section class="panel love-map-panel"><div class="section-head"><div><p class="eyebrow">OUR LITTLE WORLD</p><h3>一起走过的地图</h3><p class="muted">把去过的地方搜出来，让每一段回忆在地图上留下一个标记。</p></div><span class="pill">${rows.filter(x=>x.latitude!=null&&x.longitude!=null).length} 个地图标记</span></div><div id="lovePlacesMap" class="love-places-map" role="application" aria-label="一起去过的地方地图"></div><p class="map-hint">地图服务由高德地图提供。旧地点记录会保留，原有坐标会自动转换后显示。</p></section>`:'';return `${tabsHtml([['moments','回忆'],['places','一起去过的地方'],['anniversaries','纪念日'],['ideas','约会灵感'],['plans','约会计划'],['wishlist','共同愿望']],loveTab,'love-tab')}<div class="page-intro"><p>把值得记住的人、日子、地点和期待慢慢收集起来。</p><button class="primary" data-add-module="${table}">＋ 新增${label}</button></div>${mapPanel}<div class="record-list">${rows.map(x=>itemCard(icon,x[field],desc(x),`${x.latitude!=null&&x.longitude!=null?'<span class="pill">已定位</span>':''}${x.url?`<a class="text-btn" href="${esc(x.url)}" target="_blank" rel="noopener">查看 ↗</a>`:''}<button class="icon-btn danger" data-delete="${table}" data-id="${x.id}">×</button>`)).join('')||`<div class="empty large">${label}还没有记录。可以从第一条开始，慢慢丰富这本纪念册。</div>`}</div>${moduleFormHtml()}`}
 
-let lovePlacesMapInstance=null,lovePlacePickerMap=null,lovePlacePickerMarker=null,lastGeocodeAt=0;
-function initLovePlacesMap(){const el=$('#lovePlacesMap');if(!el||loveTab!=='places')return;if(!window.L){el.innerHTML='<div class="map-unavailable">地图组件加载失败，请检查网络后刷新。</div>';return}if(lovePlacesMapInstance){lovePlacesMapInstance.remove();lovePlacesMapInstance=null}const located=(state.love_places||[]).filter(x=>x.latitude!=null&&x.longitude!=null&&Number.isFinite(Number(x.latitude))&&Number.isFinite(Number(x.longitude)));const map=window.L.map(el,{scrollWheelZoom:false}).setView([23.13,113.26],5);lovePlacesMapInstance=map;window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);const markers=[];located.forEach(x=>{const marker=window.L.marker([Number(x.latitude),Number(x.longitude)]).addTo(map);marker.bindPopup(`<b>${esc(x.name||'未命名地点')}</b><br>${esc(x.address||'')}<br>${esc(x.visited_at||'')}${x.notes?`<br>${esc(x.notes)}`:''}`);markers.push(marker)});if(markers.length){const group=window.L.featureGroup(markers);map.fitBounds(group.getBounds().pad(.18),{maxZoom:13})}setTimeout(()=>map.invalidateSize(),180)}
-function initLovePlacePicker(){const el=$('#lovePlacePickerMap');if(!el||!window.L)return;if(lovePlacePickerMap){lovePlacePickerMap.remove();lovePlacePickerMap=null;lovePlacePickerMarker=null}lovePlacePickerMap=window.L.map(el,{scrollWheelZoom:true}).setView([23.13,113.26],10);window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(lovePlacePickerMap);lovePlacePickerMap.on('click',e=>{const lat=e.latlng.lat,lon=e.latlng.lng;setLovePlaceCoordinates(lat,lon);reverseLovePlace(lat,lon)});setTimeout(()=>lovePlacePickerMap.invalidateSize(),220)}
-function setLovePlaceCoordinates(lat,lon){$('#lovePlaceLatitude').value=String(lat);$('#lovePlaceLongitude').value=String(lon);$('#lovePlaceCoordsHint').textContent=`已定位 · ${lat.toFixed(5)}, ${lon.toFixed(5)}`;if(lovePlacePickerMap){if(lovePlacePickerMarker)lovePlacePickerMarker.setLatLng([lat,lon]);else lovePlacePickerMarker=window.L.marker([lat,lon]).addTo(lovePlacePickerMap);lovePlacePickerMap.setView([lat,lon],15)}}
-async function searchLovePlace(){const q=$('#lovePlaceSearch')?.value.trim();if(!q)return toast('先输入地点名称或地址');const status=$('#lovePlaceSearchStatus'),results=$('#lovePlaceSearchResults'),btn=$('#lovePlaceSearchBtn');status.textContent='正在搜索地点…';results.innerHTML='';btn.disabled=true;try{const wait=Math.max(0,1100-(Date.now()-lastGeocodeAt));if(wait)await new Promise(r=>setTimeout(r,wait));lastGeocodeAt=Date.now();const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q='+encodeURIComponent(q);const res=await fetch(url,{headers:{'Accept-Language':'zh-CN,zh;q=0.9,en;q=0.8'}});if(!res.ok)throw new Error('地点搜索暂时不可用，请稍后重试');const data=await res.json();if(!data.length){status.textContent='没有找到结果。试试更完整的地点名称或地址，也可以直接在地图上点选。';return}status.textContent='请选择正确的地点：';results.innerHTML=data.map((x,i)=>`<button type="button" class="place-search-result" data-place-result="${encodeURIComponent(JSON.stringify({name:x.name||q,address:x.display_name,lat:Number(x.lat),lon:Number(x.lon)}))}"><b>${esc(x.name||q)}</b><small>${esc(x.display_name)}</small></button>`).join('')}catch(e){status.textContent=e.message}finally{btn.disabled=false}}
-function selectLovePlace(place){$('#lovePlaceName').value=$('#lovePlaceName').value.trim()||place.name;$('#lovePlaceAddress').value=place.address;setLovePlaceCoordinates(place.lat,place.lon);$('#lovePlaceSearchStatus').textContent='地点已选中，可以保存这段回忆。';$('#lovePlaceSearchResults').innerHTML='';}
-async function reverseLovePlace(lat,lon){const status=$('#lovePlaceSearchStatus');if(status)status.textContent='已在地图选点，正在获取附近地址…';try{const wait=Math.max(0,1100-(Date.now()-lastGeocodeAt));if(wait)await new Promise(r=>setTimeout(r,wait));lastGeocodeAt=Date.now();const url=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`;const res=await fetch(url,{headers:{'Accept-Language':'zh-CN,zh;q=0.9,en;q=0.8'}});if(res.ok){const data=await res.json();if(data.display_name)$('#lovePlaceAddress').value=data.display_name}if(status)status.textContent='地图位置已选中，可以保存。'}catch{if(status)status.textContent='位置已选中；地址可手动补充。'}}
+let lovePlacesMapInstance=null,lovePlacePickerMap=null,lovePlacePickerMarker=null,lovePlaceSearchInstance=null,lovePlaceGeocoder=null;
+function loadAMap(){
+ if(window.AMap)return Promise.resolve(window.AMap);
+ if(amapLoaderPromise)return amapLoaderPromise;
+ if(!AMAP_KEY||AMAP_KEY.includes('请填写')||!AMAP_SECURITY_CODE||AMAP_SECURITY_CODE.includes('请填写')){
+  return Promise.reject(new Error('请先在 app.js 顶部填写高德地图 Key 和安全密钥。'));
+ }
+ amapLoaderPromise=new Promise((resolve,reject)=>{
+  window._AMapSecurityConfig={securityJsCode:AMAP_SECURITY_CODE};
+  const script=document.createElement('script');
+  script.src=`https://webapi.amap.com/maps?v=2.0&key=${encodeURIComponent(AMAP_KEY)}&plugin=AMap.PlaceSearch,AMap.Geocoder`;
+  script.async=true;
+  script.onload=()=>window.AMap?resolve(window.AMap):reject(new Error('高德地图 SDK 加载失败'));
+  script.onerror=()=>reject(new Error('无法连接高德地图服务，请检查网络或域名白名单'));
+  document.head.appendChild(script);
+ });
+ return amapLoaderPromise;
+}
+// 旧版 Nominatim 保存的是 WGS-84；高德地图使用 GCJ-02。仅在显示旧坐标时转换，不改写数据库。
+function wgs84ToGcj02(lat,lon){
+ const a=6378245.0,ee=0.00669342162296594323;
+ if(lon<72.004||lon>137.8347||lat<0.8293||lat>55.8271)return [lat,lon];
+ const transformLat=(x,y)=>{let r=-100+2*x+3*y+0.2*y*y+0.1*x*y+0.2*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;r+=(20*Math.sin(y*Math.PI)+40*Math.sin(y/3*Math.PI))*2/3;r+=(160*Math.sin(y/12*Math.PI)+320*Math.sin(y*Math.PI/30))*2/3;return r};
+ const transformLon=(x,y)=>{let r=300+x+2*y+0.1*x*x+0.1*x*y+0.1*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;r+=(20*Math.sin(x*Math.PI)+40*Math.sin(x/3*Math.PI))*2/3;r+=(150*Math.sin(x/12*Math.PI)+300*Math.sin(x/30*Math.PI))*2/3;return r};
+ let dLat=transformLat(lon-105,lat-35),dLon=transformLon(lon-105,lat-35),rad=lat/180*Math.PI,magic=Math.sin(rad);magic=1-ee*magic*magic;const sqrt=Math.sqrt(magic);dLat=dLat*180/((a*(1-ee))/(magic*sqrt)*Math.PI);dLon=dLon*180/(a/sqrt*Math.cos(rad)*Math.PI);return [lat+dLat,lon+dLon];
+}
+function gcj02ToWgs84(lat,lon){
+ let wgsLat=Number(lat),wgsLon=Number(lon);
+ for(let i=0;i<6;i++){const [convertedLat,convertedLon]=wgs84ToGcj02(wgsLat,wgsLon);wgsLat+=Number(lat)-convertedLat;wgsLon+=Number(lon)-convertedLon;}
+ return [wgsLat,wgsLon];
+}
+function showMapError(el,error){if(el)el.innerHTML=`<div class="map-unavailable">${esc(error?.message||'高德地图暂时无法加载')}<br><small>请检查 Key、安全密钥及高德控制台中的域名白名单。</small></div>`}
+async function initLovePlacesMap(){
+ const el=$('#lovePlacesMap');if(!el||loveTab!=='places')return;
+ try{
+  const AMap=await loadAMap();if(!el.isConnected)return;
+  if(lovePlacesMapInstance){lovePlacesMapInstance.destroy();lovePlacesMapInstance=null}
+  const located=(state.love_places||[]).filter(x=>x.latitude!=null&&x.longitude!=null&&Number.isFinite(Number(x.latitude))&&Number.isFinite(Number(x.longitude)));
+  lovePlacesMapInstance=new AMap.Map(el,{zoom:5,center:[113.26,23.13],viewMode:'2D',mapStyle:'amap://styles/normal'});
+  const markers=[];
+  located.forEach(x=>{
+   const [lat,lon]=wgs84ToGcj02(Number(x.latitude),Number(x.longitude));
+   const marker=new AMap.Marker({position:[lon,lat],title:x.name||'未命名地点'});
+   marker.setMap(lovePlacesMapInstance);
+   const info=new AMap.InfoWindow({content:`<div style="min-width:160px"><b>${esc(x.name||'未命名地点')}</b><p>${esc(x.address||'')}</p><small>${esc(x.visited_at||'')}${x.notes?' · '+esc(x.notes):''}</small></div>`,offset:new AMap.Pixel(0,-30)});
+   marker.on('click',()=>info.open(lovePlacesMapInstance,marker.getPosition()));markers.push(marker);
+  });
+  if(markers.length)lovePlacesMapInstance.setFitView(markers,false,[50,50,50,50],13);
+  setTimeout(()=>lovePlacesMapInstance&&lovePlacesMapInstance.resize(),180);
+ }catch(error){showMapError(el,error)}
+}
+async function initLovePlacePicker(){
+ const el=$('#lovePlacePickerMap');if(!el)return;
+ try{
+  const AMap=await loadAMap();if(!el.isConnected)return;
+  if(lovePlacePickerMap){lovePlacePickerMap.destroy();lovePlacePickerMap=null;lovePlacePickerMarker=null}
+  lovePlacePickerMap=new AMap.Map(el,{zoom:11,center:[113.26,23.13],viewMode:'2D',mapStyle:'amap://styles/normal'});
+  lovePlaceGeocoder=new AMap.Geocoder({city:'全国'});
+  lovePlaceSearchInstance=new AMap.PlaceSearch({pageSize:6,pageIndex:1,city:'全国',citylimit:false,extensions:'all'});
+  lovePlacePickerMap.on('click',e=>{const lng=e.lnglat.getLng(),lat=e.lnglat.getLat();setLovePlaceCoordinates(lat,lng);reverseLovePlace(lat,lng)});
+  setTimeout(()=>lovePlacePickerMap&&lovePlacePickerMap.resize(),220);
+ }catch(error){showMapError(el,error);const status=$('#lovePlaceSearchStatus');if(status)status.textContent=error.message}
+}
+function setLovePlaceCoordinates(lat,lon){
+ // 地图交互坐标为 GCJ-02；统一转换回 WGS-84 存库，确保旧地点和新地点都能按同一规则显示。
+ const [storeLat,storeLon]=gcj02ToWgs84(Number(lat),Number(lon));
+ const latInput=$('#lovePlaceLatitude'),lonInput=$('#lovePlaceLongitude'),hint=$('#lovePlaceCoordsHint');
+ if(latInput)latInput.value=String(storeLat);if(lonInput)lonInput.value=String(storeLon);if(hint)hint.textContent=`已定位 · ${Number(lat).toFixed(5)}, ${Number(lon).toFixed(5)}`;
+ if(lovePlacePickerMap&&window.AMap){const pos=[Number(lon),Number(lat)];if(lovePlacePickerMarker)lovePlacePickerMarker.setPosition(pos);else{lovePlacePickerMarker=new AMap.Marker({position:pos});lovePlacePickerMap.add(lovePlacePickerMarker)}lovePlacePickerMap.setZoomAndCenter(16,pos)}
+}
+async function searchLovePlace(){
+ const q=$('#lovePlaceSearch')?.value.trim();if(!q)return toast('先输入地点名称或地址');
+ const status=$('#lovePlaceSearchStatus'),results=$('#lovePlaceSearchResults'),btn=$('#lovePlaceSearchBtn');status.textContent='正在通过高德搜索地点…';results.innerHTML='';btn.disabled=true;
+ try{
+  const AMap=await loadAMap();if(!lovePlaceSearchInstance)lovePlaceSearchInstance=new AMap.PlaceSearch({pageSize:6,pageIndex:1,city:'全国',citylimit:false,extensions:'all'});
+  lovePlaceSearchInstance.search(q,(stateName,result)=>{
+   btn.disabled=false;
+   if(stateName!=='complete'||!result?.poiList?.pois?.length){status.textContent='没有找到结果。试试更完整的地点名称，或直接在下方地图上点选。';return}
+   const pois=result.poiList.pois;status.textContent='请选择正确的地点：';
+   results.innerHTML=pois.map((p)=>{const loc=p.location;if(!loc)return '';const place={name:p.name||q,address:[p.pname,p.cityname,p.adname,p.address].filter(Boolean).join(''),lat:Number(loc.lat),lon:Number(loc.lng)};return `<button type="button" class="place-search-result" data-place-result="${encodeURIComponent(JSON.stringify(place))}"><b>${esc(place.name)}</b><small>${esc(place.address||'地址暂无')}</small></button>`}).join('')||'<small>没有可用的定位结果，请尝试其他关键词。</small>';
+  });
+ }catch(error){btn.disabled=false;status.textContent=error.message}
+}
+function selectLovePlace(place){
+ const name=$('#lovePlaceName'),address=$('#lovePlaceAddress'),status=$('#lovePlaceSearchStatus'),results=$('#lovePlaceSearchResults');
+ if(name)name.value=name.value.trim()||place.name;if(address)address.value=place.address||'';setLovePlaceCoordinates(place.lat,place.lon);if(status)status.textContent='地点已选中，可以保存这段回忆。';if(results)results.innerHTML='';
+}
+async function reverseLovePlace(lat,lon){
+ const status=$('#lovePlaceSearchStatus');if(status)status.textContent='正在获取附近地址…';
+ try{const AMap=await loadAMap();if(!lovePlaceGeocoder)lovePlaceGeocoder=new AMap.Geocoder({city:'全国'});lovePlaceGeocoder.getAddress([Number(lon),Number(lat)],(stateName,result)=>{if(stateName==='complete'&&result?.regeocode?.formattedAddress){const address=$('#lovePlaceAddress');if(address)address.value=result.regeocode.formattedAddress;if(status)status.textContent='地图位置已选中，可以保存。'}else if(status)status.textContent='位置已选中；地址可手动补充。'});}catch{if(status)status.textContent='位置已选中；地址可手动补充。'}
+}
 async function updateTaskStatus(id,status){const {error}=await supabase.from('tasks').update({status}).eq('id',id);if(error)return toast(error.message);await loadAll();toast(status==='completed'?'任务已完成':'已恢复任务')}
 async function checkHabit(id){const today=new Date().toISOString().slice(0,10);try{await saveRow('habit_logs',{habit_id:id,log_date:today,count:1});}catch(e){if(String(e.message).includes('duplicate'))toast('今天已经打卡');else toast(e.message)}}
 
