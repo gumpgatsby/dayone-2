@@ -23,6 +23,7 @@
         <label>密码<input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="至少 6 位" required /></label>
         <div class="auth-actions"><button class="primary" type="submit" id="loginBtn">登录</button><button class="secondary" type="button" id="signupBtn">注册账号</button></div>
       </form>
+      <div class="auth-extra"><button type="button" class="text-btn" id="forgotPasswordBtn">忘记密码？发送重置邮件</button></div>
       <p id="authMessage" class="message" aria-live="polite"></p>
       <p class="tiny muted">个人空间 · 云端同步 · 数据仅对本人开放</p>
     </div>
@@ -40,8 +41,9 @@
         <button class="nav-item" data-page="research"><span>⌬</span>科研管理</button>
         <button class="nav-item" data-page="love"><span>♡</span>恋爱纪念册</button>
         <button class="nav-item" data-page="life"><span>✦</span>生活与记忆</button>
+        <button class="nav-item nav-sub-item" data-page="life" data-life-open="storage"><span>▤</span>存储空间管理</button>
       </nav>
-      <div class="side-bottom"><button id="themeBtn" class="nav-item"><span>◐</span>切换主题</button><button id="logoutBtn" class="nav-item"><span>↪</span>退出登录</button></div>
+      <div class="side-bottom"><button class="nav-item" data-page="account"><span>◎</span>账户与数据</button><button id="themeBtn" class="nav-item"><span>◐</span>切换主题</button><button id="logoutBtn" class="nav-item"><span>↪</span>退出登录</button></div>
     </aside>
 
     <main class="main-content">
@@ -50,6 +52,7 @@
       <footer>DAYONE 2.0 <span>·</span> Make each day count.</footer>
     </main>
   </div>
+  <dialog id="recoveryDialog" class="record-dialog"><form id="recoveryForm" class="life-form"><div class="dialog-head"><div><p class="eyebrow">PASSWORD RECOVERY</p><h3>设置新密码</h3></div></div><label>新密码<input type="password" name="password" minlength="8" autocomplete="new-password" required/></label><label>确认新密码<input type="password" name="confirm" minlength="8" autocomplete="new-password" required/></label><div class="dialog-actions"><button class="primary" type="submit">保存新密码</button></div></form></dialog>
   <div id="toast" class="toast" role="status"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script type="module" src="./app.js"></script>
