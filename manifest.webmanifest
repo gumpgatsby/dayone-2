@@ -1,11 +1,31 @@
 {
-  "name": "DayOne 2.0",
+  "name": "DayOne · 让生活更有温度",
   "short_name": "DayOne",
-  "description": "个人生活与成长中枢",
+  "description": "记录生活、收藏美好，陪伴每一步成长。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1020",
-  "theme_color": "#0b1020",
-  "icons": [{"src":"./assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "orientation": "any",
+  "background_color": "#171b3b",
+  "theme_color": "#171b3b",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }

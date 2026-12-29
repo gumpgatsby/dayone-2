@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1020" />
+  <meta name="theme-color" content="#171b3b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DayOne" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
   <meta name="description" content="DayOne 2.0 — 个人生活与成长中枢" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
@@ -12,21 +17,37 @@
   <title>DayOne 2.0</title>
 </head>
 <body>
-  <div id="authView" class="auth-shell">
-    <div class="auth-card glass">
-      <div class="brand-mark">D<span>·</span></div>
-      <p class="eyebrow">PERSONAL LIFE & GROWTH SYSTEM</p>
-      <h1>DayOne <span>2.0</span></h1>
-      <p class="muted">把重要的日子、正在做的事，以及慢慢成为的自己，放在一起。</p>
-      <form id="authForm" class="stack">
-        <label>邮箱<input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required /></label>
-        <label>密码<input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="至少 6 位" required /></label>
-        <div class="auth-actions"><button class="primary" type="submit" id="loginBtn">登录</button><button class="secondary" type="button" id="signupBtn">注册账号</button></div>
-      </form>
-      <div class="auth-extra"><button type="button" class="text-btn" id="forgotPasswordBtn">忘记密码？发送重置邮件</button></div>
-      <p id="authMessage" class="message" aria-live="polite"></p>
-      <p class="tiny muted">个人空间 · 云端同步 · 数据仅对本人开放</p>
+  <div id="authView" class="auth-shell auth-shell-v8">
+    <div class="auth-orbit auth-orbit-one"></div><div class="auth-orbit auth-orbit-two"></div>
+    <div class="auth-card auth-card-v8">
+      <section class="auth-welcome">
+        <div class="auth-brand-row">
+          <img class="auth-app-icon" src="./assets/icon-192.png" alt="DayOne 图标" />
+          <div><p class="auth-brand-name">DayOne</p><p class="auth-brand-sub">让每一天，都有值得收藏的光</p></div>
+        </div>
+        <div class="auth-hero-art" aria-hidden="true">
+          <span class="auth-star star-a">✦</span><span class="auth-star star-b">✧</span>
+          <div class="auth-moon"></div><div class="auth-hill hill-back"></div><div class="auth-hill hill-front"></div>
+          <div class="auth-sprout"><i></i><i></i><b></b></div>
+          <span class="auth-flower flower-a">✿</span><span class="auth-flower flower-b">✿</span>
+        </div>
+        <h1>慢慢生活，<br/><em>好好成长。</em></h1>
+        <p class="auth-welcome-copy">把重要的日子、正在做的事，和一路收藏的小美好，放进自己的温暖空间。</p>
+        <div class="auth-feature-pills"><span>✧ 生活记忆</span><span>♡ 成长花园</span><span>☾ 云端相伴</span></div>
+      </section>
+      <section class="auth-form-panel">
+        <div class="auth-form-heading"><span class="auth-mini-flower">✿</span><p class="eyebrow">YOUR LITTLE UNIVERSE</p><h2>欢迎回来</h2><p class="muted">登录后，继续记录属于你的故事。</p></div>
+        <form id="authForm" class="stack auth-form-v8">
+          <label>邮箱地址<input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required /></label>
+          <label>登录密码<input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="请输入密码" required /></label>
+          <div class="auth-actions"><button class="primary auth-login-btn" type="submit" id="loginBtn">进入我的 DayOne <span>→</span></button><button class="secondary auth-signup-btn" type="button" id="signupBtn">创建我的空间</button></div>
+        </form>
+        <div class="auth-extra"><button type="button" class="text-btn" id="forgotPasswordBtn">忘记密码？发送重置邮件</button></div>
+        <p id="authMessage" class="message auth-message-v8" aria-live="polite"></p>
+        <div class="auth-privacy-note"><span>♡</span> 这是只属于你的私人空间 · 数据云端同步</div>
+      </section>
     </div>
+    <p class="auth-footer-v8">DAYONE · MAKE EACH DAY COUNT <span>✦</span></p>
   </div>
 
   <div id="appView" class="app-shell hidden">
