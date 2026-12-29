@@ -141,3 +141,11 @@ textarea{ line-height:1.6; }
   .main-content{padding-top:12px;padding-bottom:72px}
   .welcome-orb{display:none}
 }
+
+/* Focus timer: free / target modes */
+.focus-mode-switch{display:flex;gap:8px;margin:18px 0 12px;flex-wrap:wrap}
+.focus-mode-switch .study-tab{min-height:42px;padding:9px 18px}
+.focus-mode-switch .study-tab:disabled,.focus-presets .study-tab:disabled{opacity:.55;cursor:not-allowed}
+.focus-mode-hint{margin:8px 0 14px;color:var(--muted,#8b93a7);font-size:13px;line-height:1.6}
+.focus-panel .timer-ring{margin-top:18px}
+@media(max-width:560px){.focus-mode-switch .study-tab{flex:1}.focus-panel .timer-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.focus-panel .timer-actions #focusStart{grid-column:1/-1}}
