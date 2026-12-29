@@ -10,3 +10,5 @@
 
 /* Medical learning workspace */
 .study-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.study-tab{padding:10px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:12px}.study-tab.active{background:rgba(125,145,255,.16);border-color:var(--accent);color:var(--text)}.record-card .secondary{font-size:10px;padding:8px 11px;white-space:nowrap}
+
+.focus-presets{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:0 auto 14px}.focus-presets .study-tab{padding:8px 11px;font-size:10px}.record-card .text-btn{white-space:nowrap}.record-card a{font-size:11px;color:var(--accent);text-decoration:none}.record-card a:hover{text-decoration:underline}.record-card .pill{white-space:nowrap}.study-tabs{overflow-x:auto;padding-bottom:3px}
